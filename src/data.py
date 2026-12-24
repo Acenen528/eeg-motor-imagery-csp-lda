@@ -45,7 +45,7 @@ def get_subject_data(
     if len(runs) == 0:
         raise FileNotFoundError(f"No EDF files found in {files}")
 
-    x_all = []  # List of epoch data arrays across runs
+    x_all = []  # List of each runs epochs (runs x epochs x channels x times)
     y_all = []  # List of label arrays across runs
     groups = [] # Numeric run identifier for each epoch across runs
     
@@ -110,8 +110,10 @@ def get_epochs(
 
     # Restrict to the two desired classes
     if classes is not None:
+        # Only include events that match the specified classes
         event_id = {k: v for k, v in event_id.items() if k in classes}
 
+        # Check all classes are in event_id key mapping
         if not all(c in event_id for c in classes):
             raise ValueError(
                 f"classes must be event annototation labels in EDF files. "
@@ -125,6 +127,7 @@ def get_epochs(
             )
 
     # Epoch the data around each event
+    # Automatically drops events that are not left or right motor imagery
     epochs = mne.Epochs(
         raw,
         events,
@@ -148,8 +151,6 @@ def get_labeled_sample_intervals(
     classes,
     offset=0.5,
     duration=3.5,
-    fmin=8,
-    fmax=30
 ):
     """
     Load a single EDF file and extract intervals for each class.
