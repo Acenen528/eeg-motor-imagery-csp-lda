@@ -29,15 +29,15 @@ def evaluate(clf, data):
         Accuracy for each fold
     """
 
-    x, y , groups = data["x"], data["y"], data["groups"]
+    x, y, groups = data["x"], data["y"], data["groups"]
     n_unique_groups = len(np.unique(groups))
 
     # Within-run evaluation if train_data contains only one run/group.
     if n_unique_groups <= 1:
-        cv = StratifiedKFold(n_splits=5, shuffle=True)
+        cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
         scores = cross_val_score(clf, x, y, cv=cv)
     else: # Cross-run evaluation if train_data contains multiple runs/groups.
-        cv = StratifiedGroupKFold(n_splits=min(n_unique_groups, 5), shuffle=True)
+        cv = StratifiedGroupKFold(n_splits=min(n_unique_groups, 5), shuffle=True, random_state=42)
         scores = cross_val_score(clf, x, y, groups=groups, cv=cv)
     
     mean = scores.mean()
